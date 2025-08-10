@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>بوكر ويب - تسجيل ودخول وغرفة اللعب</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Cairo', sans-serif;
+    background: #07230f;
+    color: #dcedc8;
+  }
+  /* الحاوية الرئيسية */
+  .container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* صفحة التسجيل والدخول */
+  #authPage {
+    background: #1a3d1a;
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 30px #4caf50aa;
+    width: 350px;
+  }
+
+  /* تبويبات التسجيل والدخول */
+  .tabs {
+    display: flex;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #4caf50;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    cursor: pointer;
+    font-weight: 700;
+    color: #a5d6a7aa;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+  }
+  .tab.active {
+    color: #dcedc8;
+    border-bottom-color: #4caf50;
+  }
+
+  form {
+    display: none;
+    flex-direction: column;
+    gap: 15px;
+  }
+  form.active {
+    display: flex;
+  }
+  label {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  input, select {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    font-size: 15px;
+  }
+
+  button.submit-btn {
+    background: #4caf50;
+    border: none;
+    padding: 12px 0;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 16px;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  button.submit-btn:hover {
+    background-color: #388e3c;
+  }
+
+  /* أخطاء التحقق */
+  .error {
+    color: #e57373;
+    font-size: 13px;
+  }
+
+  /* غرفة اللعب (مخبأة بالبداية) */
+  #gameRoom {
+    display: none;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* --- إضافة هنا ستايلات طاولة اللعب والدردشة من الكود السابق --- */
+  /* ... (نفس كود الطاولة والدردشة سابقاً) ... */
+
+  /* سأضيف هنا بشكل مختصر: */
+  .room-container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+  }
+  .table-area {
+    flex: 3;
+    position: relative;
+    background: radial-gradient(circle at center, #145214 0%, #0b2a0b 70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .chat-area {
+    flex: 1.2;
+    background: #1a3d1a;
+    color: #dcedc8;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+    border-left: 3px solid #4caf50;
+    overflow: hidden;
+  }
+  /* ... باقي أنماط الطاولة والدردشة هنا ... */
+  /* سأدمجها لاحقاً */
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- صفحة التسجيل والدخول -->
+  <section id="authPage" aria-label="صفحة التسجيل وتسجيل الدخول">
+
+    <div class="tabs" role="tablist">
+      <div class="tab active" id="loginTab" role="tab" tabindex="0" aria-selected="true" aria-controls="loginForm">تسجيل الدخول</div>
+      <div class="tab" id="registerTab" role="tab" tabindex="-1" aria-selected="false" aria-controls="registerForm">إنشاء حساب</div>
+    </div>
+
+    <!-- نموذج تسجيل الدخول -->
+    <form id="loginForm" class="active" role="tabpanel" aria-labelledby="loginTab">
+      <label for="loginEmail">البريد الإلكتروني:</label>
+      <input type="email" id="loginEmail" name="loginEmail" placeholder="example@mail.com" required autocomplete="username" />
+      <label for="loginPassword">كلمة المرور:</label>
+      <input type="password" id="loginPassword" name="loginPassword" placeholder="********" required autocomplete="current-password" />
+      <button type="submit" class="submit-btn">تسجيل الدخول</button>
+    </form>
+
+    <!-- نموذج إنشاء حساب -->
+    <form id="registerForm" role="tabpanel" aria-labelledby="registerTab">
+      <label for="firstName">الاسم الأول:</label>
+      <input type="text" id="firstName" name="firstName" required placeholder="الاسم الأول" />
+      
+      <label for="lastName">اللقب:</label>
+      <input type="text" id="lastName" name="lastName" required placeholder="اللقب" />
+
+      <label for="phone">رقم الجوال:</label>
+      <input type="tel" id="phone" name="phone" required placeholder="+967123456789" />
+
+      <label for="country">اختر الدولة:</label>
+      <select id="country" name="country" required>
+        <option value="" disabled selected>اختر الدولة</option>
+        <option value="YE">اليمن</option>
+        <option value="SA">السعودية</option>
+        <option value="AE">الإمارات</option>
+        <option value="EG">مصر</option>
+        <option value="IN">الهند</option>
+        <option value="FR">فرنسا</option>
+        <option value="IT">إيطاليا</option>
+        <!-- أضف باقي الدول حسب الحاجة -->
+      </select>
+
+      <label for="registerEmail">البريد الإلكتروني:</label>
+      <input type="email" id="registerEmail" name="registerEmail" required placeholder="example@mail.com" autocomplete="email" />
+
+      <label for="registerPassword">كلمة المرور:</label>
+      <input type="password" id="registerPassword" name="registerPassword" required placeholder="********" autocomplete="new-password" />
+
+      <label for="language">اختر اللغة:</label>
+      <select id="language" name="language" required>
+        <option value="" disabled selected>اختر اللغة</option>
+        <option value="ar">العربية</option>
+        <option value="en">الإنجليزية</option>
+        <option value="hi">الهندية</option>
+        <option value="fr">الفرنسية</option>
+        <option value="it">الإيطالية</option>
+      </select>
+
+      <button type="submit" class="submit-btn">إنشاء الحساب</button>
+    </form>
+
+  </section>
+
+  <!-- غرفة اللعب (مخبأة بالبداية) -->
+  <section id="gameRoom" aria-label="غرفة اللعب">
+    <!-- سأضع هنا محتوى غرفة اللعب لاحقاً -->
+    <div class="room-container">
+      <section class="table-area" aria-label="منطقة الطاولة">
+        <div class="poker-table" aria-live="polite" aria-atomic="true">
+          <div class="table-center" aria-label="مركز الطاولة">
+            <div class="card-pile" id="deck" title="اضغط لسحب ورقة"></div>
+          </div>
+
+          <div class="cards-on-table" id="cardsOnTable" aria-live="polite" aria-atomic="true" aria-relevant="additions"></div>
+
+          <!-- مقاعد اللاعبين -->
+          <div class="player-seat player1" role="region" aria-label="اللاعب 1">
+            <img src="https://i.pravatar.cc/70?img=1" alt="صورة اللاعب 1" />
+            <div class="player-name">جعفر السيد</div>
+          </div>
+          <div class="player-seat player2" role="region" aria-label="اللاعب 2">
+            <img src="https://i.pravatar.cc/70?img=2" alt="صورة اللاعب 2" />
+            <div class="player-name">أحمد</div>
+          </div>
+          <div class="player-seat player3" role="region" aria-label="اللاعب 3">
+            <img src="https://i.pravatar.cc/70?img=3" alt="صورة اللاعب 3" />
+            <div class="player-name">ليلى</div>
+          </div>
+          <div class="player-seat player4" role="region" aria-label="اللاعب 4">
+            <img src="https://i.pravatar.cc/70?img=4" alt="صورة اللاعب 4" />
+            <div class="player-name">سالم</div>
+          </div>
+
+          <button class="draw-card-btn" id="drawCardBtn" aria-label="سحب ورقة اللعب">سحب ورقة</button>
+        </div>
+      </section>
+
+      <aside class="chat-area" aria-label="منطقة الدردشة">
+        <div class="chat-header" aria-live="polite" aria-atomic="true">الدردشة العامة</div>
+
+        <div class="players-list" aria-label="قائمة اللاعبين">
+          <h3>اللاعبون</h3>
+          <ul id="playersList">
+            <li><img src="https://i.pravatar.cc/30?img=1" alt="جعفر السيد" /> جعفر السيد</li>
+            <li><img src="https://i.pravatar.cc/30?img=2" alt="أحمد" /> أحمد</li>
+            <li><img src="https://i.pravatar.cc/30?img=3" alt="ليلى" /> ليلى</li>
+            <li><img src="https://i.pravatar.cc/30?img=4" alt="سالم" /> سالم</li>
+          </ul>
+        </div>
+
+        <div class="chat-messages" id="chatMessages" tabindex="0" aria-live="polite" aria-atomic="false"></div>
+
+        <form id="chatForm" class="chat-input-area" aria-label="نموذج إرسال الرسائل">
+          <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..." aria-label="نص الرسالة" autocomplete="off" required />
+          <button type="submit" aria-label="إرسال الرسالة">إرسال</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // التبويبات بين تسجيل الدخول والتسجيل
+  const loginTab = document.getElementById('loginTab');
+  const registerTab = document.getElementById('registerTab');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+
+  loginTab.addEventListener('click', () => {
+    loginTab.classList.add('active');
+    registerTab.classList.remove('active');
+    loginTab.setAttribute('aria-selected', 'true');
+    registerTab.setAttribute('aria-selected', 'false');
+    loginTab.tabIndex = 0;
+    registerTab.tabIndex = -1;
+    loginForm.classList.add('active');
+    registerForm.classList.remove('active');
+  });
+  registerTab.addEventListener('click', () => {
+    registerTab.classList.add('active');
+    loginTab.classList.remove('active');
+    registerTab.setAttribute('aria-selected', 'true');
+    loginTab.setAttribute('aria-selected', 'false');
+    registerTab.tabIndex = 0;
+    loginTab.tabIndex = -1;
+    registerForm.classList.add('active');
+    loginForm.classList.remove('active');
+  });
+
+  // محاكاة قاعدة بيانات بسيطة في المتصفح
+  let fakeDB = [];
+
+  // التسجيل
+  registerForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const firstName = registerForm.firstName.value.trim();
+    const lastName = registerForm.lastName.value.trim();
+    const phone = registerForm.phone.value.trim();
+    const country = registerForm.country.value;
+    const email = registerForm.registerEmail.value.trim().toLowerCase();
+    const password = registerForm.registerPassword.value;
+    const language = registerForm.language.value;
+
+    // تحقق بسيط (يمكن تطويره لاحقاً)
+    if (!firstName || !lastName || !phone || !country || !email || !password || !language) {
+      alert('يرجى تعبئة جميع الحقول.');
+      return;
+    }
+
+    // تحقق إذا كان البريد مسجل مسبقاً
+    const userExists = fakeDB.some(user => user.email === email);
+    if (userExists) {
+      alert('هذا البريد مسجل مسبقاً، يرجى تسجيل الدخول.');
+      return;
+    }
+
+    // حفظ المستخدم في "قاعدة البيانات" (محاكاة)
+    fakeDB.push({firstName, lastName, phone, country, email, password, language});
+    alert('تم إنشاء الحساب بنجاح! سيتم تحويلك إلى غرفة اللعب.');
+
+    // تفعيل غرفة اللعب
+    showGameRoom(email);
+  });
+
+  // تسجيل الدخول
+  loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = loginForm.loginEmail.value.trim().toLowerCase();
+    const password = loginForm.loginPassword.value;
+
+    if (!email || !password) {
+      alert('يرجى تعبئة جميع الحقول.');
+      return;
+    }
+
+    // تحقق من المستخدم في "قاعدة البيانات"
+    const user = fakeDB.find(u => u.email === email && u.password === password);
+    if (!user) {
+      alert('البريد أو كلمة المرور غير صحيحة.');
+      return;
+    }
+
+    alert('تم تسجيل الدخول بنجاح! سيتم تحويلك إلى غرفة اللعب.');
+    showGameRoom(email);
+  });
+
+  // إخفاء صفحة التسجيل/الدخول وعرض غرفة اللعب
+  function showGameRoom(email) {
+    const authPage = document.getElementById('authPage');
+    const gameRoom = document.getElementById('gameRoom');
+
+    authPage.style.display = 'none';
+    gameRoom.style.display = 'block';
+
+    // تحديث اسم اللاعب في غرفة اللعب حسب البريد (يمكن تحسينه)
+    const playerNameElems = document.querySelectorAll('.player-seat .player-name');
+    const user = fakeDB.find(u => u.email === email);
+    if (user) {
+      // افتراضياً نعطي اسم اللاعب الأول (player1) الاسم الحقيقي
+      playerNameElems[0].textContent = `${user.firstName} ${user.lastName}`;
+    }
+  }
+
+
+  // كود غرفة اللعب (سحب الورقة والدردشة) - نسخة مبسطة ومتكاملة
+
+  const cardsDeck = [
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Playing_card_spade_A.svg/120px-Playing_card_spade_A.svg.png',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Playing_card_club_K.svg/120px-Playing_card_club_K.svg.png',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Playing_card_heart_Q.svg/120px-Playing_card_heart_Q.svg.png',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Playing_card_diamond_J.svg/120px-Playing_card_diamond_J.svg.png',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Playing_card_spade_10.svg/120px-Playing_card_spade_10.svg.png'
+  ];
+
+  const deck = document.getElementById('deck');
+  const cardsOnTable = document.getElementById('cardsOnTable');
+  const drawCardBtn = document.getElementById('drawCardBtn');
+
+  drawCardBtn.addEventListener('click', () => {
+    if (cardsDeck.length === 0) {
+      alert('تم سحب جميع الأوراق!');
+      drawCardBtn.disabled = true;
+      return;
+    }
+    const cardUrl = cardsDeck.shift();
+
+    const cardElem = document.createElement('div');
+    cardElem.className = 'card';
+    cardElem.style.backgroundImage = `url(${cardUrl})`;
+    cardsOnTable.appendChild(cardElem);
+    cardsOnTable.scrollTop = cardsOnTable.scrollHeight;
+  });
+
+  // الدردشة
+  const chatForm = document.getElementById('chatForm');
+  const chatInput = document.getElementById('chatInput');
+  const chatMessages = document.getElementById('chatMessages');
+
+  // الاسم المعروض في الدردشة (من المستخدم المسجل)
+  let currentPlayerName = '';
+
+  function setCurrentPlayerName(name) {
+    currentPlayerName = name;
+  }
+
+  chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = chatInput.value.trim();
+    if (!msg) return;
+
+    addChatMessage(currentPlayerName || "لاعب مجهول", msg);
+    chatInput.value = '';
+    chatInput.focus();
+  });
+
+  function addChatMessage(user, message) {
+    const p = document.createElement('p');
+    p.classList.add('user');
+    p.textContent = `${user}: ${message}`;
+    chatMessages.appendChild(p);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  window.onload = () => {
+    const systemMsg = document.createElement('p');
+    systemMsg.classList.add('system');
+    systemMsg.textContent = "مرحباً بكم في غرفة اللعب! ابدأ بالدردشة مع اللاعبين.";
+    chatMessages.appendChild(systemMsg);
+  };
+
+  // تحديث اسم اللاعب عند الدخول لغرفة اللعب
+  // هنا سيتم استدعاؤه عند إظهار غرفة اللعب
+  // لذلك سنعدل showGameRoom قليلاً:
+
+  const originalShowGameRoom = showGameRoom;
+  showGameRoom = function(email) {
+    originalShowGameRoom(email);
+    const user = fakeDB.find(u => u.email === email);
+    if (user) {
+      setCurrentPlayerName(user.firstName + " " + user.lastName);
+    }
+  };
+</script>
+
+</body>
+</html>
